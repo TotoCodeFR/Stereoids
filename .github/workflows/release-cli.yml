@@ -55,7 +55,7 @@ jobs:
 
             - name: Publish CLI to npm
               working-directory: src/cli
-              run: pnpm publish --no-git-checks --provenance --access public
+              run: pnpm stage publish --no-git-checks --provenance --access public
 
             - name: Publish GitHub release
               env:
