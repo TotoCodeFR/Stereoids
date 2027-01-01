@@ -1,0 +1,86 @@
+name: Release loader
+
+on:
+    workflow_dispatch:
+        inputs:
+            version:
+                description: "Loader version (for example, 0.1.0)"
+                required: true
+                default: "0.1.0"
+                type: string
+            bump_cli_compatibility:
+                description: "Update the CLI maximum compatible loader version and commit it"
+                required: true
+                default: false
+                type: boolean
+
+permissions:
+    contents: write
+
+jobs:
+    release:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Check out repository
+              uses: actions/checkout@v4
+
+            - name: Set up pnpm
+              uses: pnpm/action-setup@v4
+              with:
+                  version: 12.31.0
+
+            - name: Set up Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version-file: .node-version
+                  cache: pnpm
+
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+
+            - name: Validate version
+              env:
+                  VERSION: ${{ inputs.version }}
+              run: |
+                  if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.-]+)?$ ]]; then
+                      echo "Invalid version: $VERSION"
+                      exit 1
+                  fi
+
+            - name: Bump CLI compatibility maximum
+              if: ${{ inputs.bump_cli_compatibility }}
+              env:
+                  VERSION: ${{ inputs.version }}
+              run: |
+                  node <<'NODE'
+                  const fs = require("node:fs");
+                  const file = "src/cli/loader-compatibility.json";
+                  const compatibility = JSON.parse(fs.readFileSync(file, "utf8"));
+                  compatibility.maximum = process.env.VERSION;
+                  fs.writeFileSync(file, `${JSON.stringify(compatibility, null, 4)}\n`);
+                  NODE
+
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                  git add src/cli/loader-compatibility.json
+                  if ! git diff --cached --quiet; then
+                      git commit -m "chore: support loader $VERSION in CLI"
+                      git push origin "HEAD:${GITHUB_REF_NAME}"
+                  fi
+
+            - name: Build loader
+              run: pnpm --dir src/loader build
+
+            - name: Package loader
+              run: |
+                  cd src/loader/dist
+                  zip -j ../../loader.zip index.js preload.js
+
+            - name: Publish GitHub release
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  VERSION: ${{ inputs.version }}
+              run: |
+                  gh release create "loader-$VERSION" src/loader.zip \
+                      --title "Loader $VERSION" \
+                      --generate-notes

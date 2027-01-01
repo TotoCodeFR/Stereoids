@@ -1,14 +1,27 @@
 {
     "name": "stereoids",
     "version": "0.0.0",
+    "private": true,
     "description": "A universal patcher for (Electron) apps",
-    "main": "src/index.ts",
-    "scripts": {
-        "dev": "tsx src/index.ts"
-    },
     "keywords": [],
-    "author": "TotoCodeFR",
     "license": "AGPL-3.0-only",
+    "author": "TotoCodeFR",
+    "type": "module",
+    "scripts": {
+        "dev": "pnpm -F stereoids dev",
+        "build": "pnpm -r --parallel build"
+    },
+    "dependencies": {
+        "@clack/prompts": "^1.9.1",
+        "@electron/asar": "^4.3.4",
+        "fflate": "^0.8.4"
+    },
+    "devDependencies": {
+        "oxfmt": "^0.85.0",
+        "oxlint": "^1.100.0",
+        "tsx": "^4.23.18",
+        "typescript": "^7.1.2"
+    },
     "devEngines": {
         "packageManager": {
             "name": "pnpm",
@@ -16,14 +29,5 @@
             "onFail": "download"
         }
     },
-    "packageManager": "pnpm@12.31.0",
-    "type": "module",
-    "devDependencies": {
-        "@types/node": "^26.6.12",
-        "tsx": "^4.23.18",
-        "typescript": "^7.1.2"
-    },
-    "dependencies": {
-        "env-paths": "^4.0.0"
-    }
+    "packageManager": "pnpm@12.31.0"
 }

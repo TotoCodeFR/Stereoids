@@ -1,0 +1,67 @@
+name: Release CLI
+
+on:
+    workflow_dispatch:
+        inputs:
+            version:
+                description: "CLI version (for example, 0.1.0)"
+                required: true
+                default: "0.1.0"
+                type: string
+
+permissions:
+    contents: write
+    id-token: write
+
+jobs:
+    release:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Check out repository
+              uses: actions/checkout@v4
+
+            - name: Set up pnpm
+              uses: pnpm/action-setup@v4
+              with:
+                  version: 12.31.0
+
+            - name: Set up Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version-file: .node-version
+                  cache: pnpm
+                  registry-url: https://registry.npmjs.org
+
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+
+            - name: Set CLI version
+              working-directory: src/cli
+              env:
+                  VERSION: ${{ inputs.version }}
+              run: |
+                  if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.-]+)?$ ]]; then
+                      echo "Invalid version: $VERSION"
+                      exit 1
+                  fi
+                  npm version "$VERSION" --no-git-tag-version
+
+            - name: Build CLI
+              run: pnpm --dir src/cli build
+
+            - name: Pack CLI release asset
+              working-directory: src/cli
+              run: npm pack --pack-destination ../..
+
+            - name: Publish CLI to npm
+              working-directory: src/cli
+              run: pnpm publish --no-git-checks --provenance --access public
+
+            - name: Publish GitHub release
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  VERSION: ${{ inputs.version }}
+              run: |
+                  gh release create "cli-$VERSION" "stereoids-$VERSION.tgz" \
+                      --title "CLI $VERSION" \
+                      --generate-notes

@@ -1,0 +1,35 @@
+{
+    "name": "stereoids",
+    "version": "0.1.0",
+    "description": "A universal patcher for Electron apps",
+    "keywords": ["electron", "patcher"],
+    "license": "AGPL-3.0-only",
+    "author": "TotoCodeFR",
+    "type": "module",
+    "main": "dist/index.js",
+    "bin": {
+        "stereoids": "dist/index.js"
+    },
+    "files": ["dist", "loader-compatibility.json"],
+    "scripts": {
+        "build": "tsc",
+        "dev": "tsx src/index.ts"
+    },
+    "publishConfig": {
+        "access": "public"
+    },
+    "engines": {
+        "node": ">=20.11"
+    },
+    "dependencies": {
+        "@clack/prompts": "^1.9.1",
+        "@electron/asar": "^4.3.4",
+        "env-paths": "^4.0.0",
+        "fflate": "^0.8.4"
+    },
+    "devDependencies": {
+        "@types/node": "^26.6.12",
+        "tsx": "^4.23.18",
+        "typescript": "^7.1.2"
+    }
+}
