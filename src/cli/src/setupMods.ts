@@ -34,7 +34,7 @@ type LoaderRelease = {
 function parseVersion(version: string) {
     const match = version
         .replace(/^loader-/, "")
-        .match(/^(\\d+)\\.(\\d+)\\.(\\d+)/);
+        .match(/^(\d+)\.(\d+)\.(\d+)/);
 
     if (!match) return null;
 
